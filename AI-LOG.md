@@ -1,0 +1,19 @@
+# AI Log
+
+(Entries start with initials: MA)
+
+## 2026-12-06  [MA]  Milestone 1
+Tool: Antigravity assistant
+Asked: setup help, WSL/QEMU check, usertests baseline, explanations and code cross-check
+Verified: baseline usertests -q passed on the untouched tree
+Used: code for tasks 1.2-1.4 written by me and cross-checked only
+
+## 2026-12-07  [MA]  Milestone 1 (correction and update)
+Tool: Antigravity assistant
+Asked: implement tasks 1.2-1.4 (getpinfo, ps, nsyscall) and test them.
+Used: the assistant wrote the code for kernel/pinfo.h, getpinfo_proc() in proc.c, sys_getpinfo,
+      the syscall wiring, user/ps.c, user/pinfotest.c and the nsyscall counter.
+      NOTE: this corrects the 2026-12-06 line above, which said the code was written by me.
+Verified: built with make; ran ps and pinfotest in QEMU (bad pointer, max<=0 return -1);
+          usertests -q result recorded in notebook.md.
+Notebook entry 1 (gdb trace, ecall steps, nsyscall reset) is to be written by me from my own gdb session.

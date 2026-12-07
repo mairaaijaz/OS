@@ -116,3 +116,13 @@ sys_freemem(void)
 {
   return count_freemem();
 }
+
+uint64
+sys_getpinfo(void)
+{
+  uint64 buf;
+  int max;
+  argaddr(0, &buf);
+  argint(1, &max);
+  return getpinfo_proc(buf, max);
+}

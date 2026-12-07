@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "pinfo.h"
 
 struct cpu cpus[NCPU];
 
@@ -124,6 +125,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->nsyscall = 0; // fresh process: counter starts at zero (fork child does not inherit)
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -698,4 +700,36 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+// Copy one struct pinfo per in-use process to user address buf.
+// At most max records. Returns number copied, or -1 on error.
+int
+getpinfo_proc(uint64 buf, int max)
+{
+  struct proc *p;
+  struct proc *me = myproc();
+  struct pinfo info;
+  int n = 0;
+
+  if (max <= 0) {
+    return -1;
+  }
+  for (p = proc; p < &proc[NPROC] && n < max; p++) {
+    acquire(&p->lock);
+    if (p->state == UNUSED) {
+      release(&p->lock);
+      continue;
+    }
+    info.pid = p->pid;
+    info.state = p->state;
+    safestrcpy(info.name, p->name, sizeof(info.name));
+    info.nsyscall = p->nsyscall;
+    release(&p->lock); // never copyout while holding a spinlock
+    if (copyout(me->pagetable, me->sz, buf + n * sizeof(info), (char *)&info, sizeof(info)) < 0) {
+      return -1;
+    }
+    n++;
+  }
+  return n;
 }
