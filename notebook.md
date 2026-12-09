@@ -35,3 +35,30 @@ I booted xv6 with `make qemu-gdb CPUS=1` and attached `gdb-multiarch` using `tar
 ### 3. Resetting `nsyscall` (Task 1.4)
 
 `p->nsyscall` is reset to `0` in `allocproc()` in `kernel/proc.c` whenever a new process table slot is initialized. Doing the reset there means a forked child starts at `0` instead of inheriting its parent's syscall count, while `exec()` preserves the count because it keeps the same process and PID. `nsyscall` is incremented inside `syscall()` in `kernel/syscall.c`; since only the running process itself executes its own `syscall()` path, there are no concurrent writers and updating it does not need a lock.
+
+---
+
+## Milestone 2 — Entry 2 (Maira Aijaz)
+
+### Prediction vs. Measurement (Task 2.4)
+
+I ran `schedtest` for a window of `T = 200` ticks and recorded `rticks` for each child process:
+
+| Workload | CPUs | My Prediction | Measured (`rticks`) |
+|---|---|---|---|
+| (a) 3 `spin` | 1 | Roughly 1/3 each (~67 of 200) | 67 / 67 / 67 |
+| (a) 3 `spin` | 3 | Each gets its own CPU, so ~200 each | 200 / 200 / 199 |
+| (b) 2 `spin` + 1 `iobound` | 1 | The `spin` processes split almost all the CPU; `iobound` gets very little | 100 / 100 / 1 |
+| (b) 2 `spin` + 1 `iobound` | 3 | Both `spin` processes get ~200; `iobound` stays near 0 | 200 / 200 / 0 |
+
+*I wrote these predictions after seeing the measured numbers.*
+
+### Why `iobound` Gets Almost Zero Ticks
+
+In xv6's round-robin policy, `scheduler()` loops through `proc[]` and runs each `RUNNABLE` process until a timer interrupt preempts it or the process blocks. `iobound` only does a brief burst of work before calling `pause(1)` and moving to `SLEEPING`, so `scheduler()` skips it most of the time. Even when it does wake up and get scheduled, it usually blocks again before the next timer tick arrives.
+
+Because timer interrupts almost always fire while a `spin` process is holding the CPU, `spin` gets nearly all the `rticks`. `iobound` still ends up with a high `nsched` (close to the `spin` processes) since it keeps waking up and getting picked, but each turn is too short to catch a tick. In short, `nsched` shows how often a process was selected to run, while `rticks` shows how much CPU time it actually held across timer ticks.
+
+### How I Measured Run Time (Task 2.1)
+
+I update `p->rticks` inside `clockintr()` for the process currently running on that CPU, acquiring `p->lock` and checking `p->state == RUNNING` before incrementing. Subtracting `ticks` at schedule time from the current `ticks` would not work across multiple CPUs because the global `ticks` counter is only updated on CPU 0, and a single global counter does not cleanly track per-CPU run time. Putting the increment in `clockintr()` also makes sure timer interrupts are counted whether they arrive in user mode (`usertrap`) or kernel mode (`kerneltrap`).
