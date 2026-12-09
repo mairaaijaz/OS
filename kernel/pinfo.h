@@ -8,6 +8,8 @@ struct pinfo {
   int state;       // enum procstate value (see kernel/proc.h)
   char name[16];
   int nsyscall;    // system calls made by this process
+  int rticks;      // timer ticks that arrived while this process was running
+  int nsched;      // times the scheduler chose this process
 };
 
 #endif

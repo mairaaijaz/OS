@@ -14,9 +14,10 @@ main(int argc, char *argv[])
     printf("ps: getpinfo failed\n");
     exit(1);
   }
-  printf("PID\tSTATE\tNSYSCALL\tNAME\n");
+  printf("PID\tSTATE\tNSYSCALL\tRTICKS\tNSCHED\tNAME\n");
   for (int i = 0; i < n; i++) {
-    printf("%d\t%s\t%d\t\t%s\n", ps[i].pid, states[ps[i].state], ps[i].nsyscall, ps[i].name);
+    printf("%d\t%s\t%d\t\t%d\t%d\t%s\n", ps[i].pid, states[ps[i].state], ps[i].nsyscall,
+           ps[i].rticks, ps[i].nsched, ps[i].name);
   }
   exit(0);
 }

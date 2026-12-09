@@ -166,6 +166,17 @@ kerneltrap()
 void
 clockintr()
 {
+  // charge this tick to the process running on this CPU, if any.
+  // Counted here so it covers interrupts taken in user mode and in kernel mode,
+  // on every CPU (the global ticks counter only advances on CPU 0).
+  struct proc *p = myproc();
+  if (p != 0) {
+    acquire(&p->lock);
+    if (p->state == RUNNING)
+      p->rticks++;
+    release(&p->lock);
+  }
+
   if (cpuid() == 0) {
     acquire(&tickslock);
     ticks++;

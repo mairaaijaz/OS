@@ -102,4 +102,7 @@ struct proc {
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
   int nsyscall;                // System calls made (only the process itself writes)
+  // p->lock must be held for these:
+  int rticks;                  // Timer ticks received while running
+  int nsched;                  // Times chosen by the scheduler
 };
