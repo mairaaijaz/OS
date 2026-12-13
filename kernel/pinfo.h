@@ -10,6 +10,7 @@ struct pinfo {
   int nsyscall;    // system calls made by this process
   int rticks;      // timer ticks that arrived while this process was running
   int nsched;      // times the scheduler chose this process
+  int tickets;     // lottery tickets held by this process
 };
 
 #endif

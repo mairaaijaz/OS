@@ -45,3 +45,4 @@ entry("uptime");
 entry("sync");
 entry("freemem");
 entry("getpinfo");
+entry("settickets");

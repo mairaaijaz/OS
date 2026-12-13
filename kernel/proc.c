@@ -128,6 +128,7 @@ found:
   p->nsyscall = 0; // fresh process: counter starts at zero (fork child does not inherit)
   p->rticks = 0;
   p->nsched = 0;
+  p->tickets = 10;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -228,6 +229,7 @@ userinit(void)
   initproc = p;
 
   p->cwd = namei("/");
+  p->tickets = 10;
 
   p->state = RUNNABLE;
 
@@ -266,6 +268,10 @@ kfork(void)
   struct proc *np;
   struct proc *p = myproc();
 
+  acquire(&p->lock);
+  int ptickets = p->tickets;
+  release(&p->lock);
+
   // Allocate process.
   if ((np = allocproc()) == 0) {
     return -1;
@@ -278,6 +284,7 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  np->tickets = ptickets;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -445,6 +452,50 @@ scheduler(void)
     intr_on();
     intr_off();
 
+#ifdef SCHED_LOTTERY
+    int total_tickets = 0;
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state == RUNNABLE) {
+        total_tickets += p->tickets;
+      }
+      release(&p->lock);
+    }
+
+    if (total_tickets == 0) {
+      // nothing to run; stop running on this core until an interrupt.
+      asm volatile("wfi");
+      continue;
+    }
+
+    uint32 winner = rand() % (uint32)total_tickets;
+    uint32 cum = 0;
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state == RUNNABLE) {
+        cum += (uint32)p->tickets;
+        if (cum > winner) {
+          // Switch to chosen process.  It is the process's job
+          // to release its lock and then reacquire it
+          // before jumping back to us.
+          p->state = RUNNING;
+          p->nsched++;
+          c->proc = p;
+          swtch(&c->context, &p->context);
+
+          // Don't re-enable interrupts on release.
+          mycpu()->intena = 0;
+
+          // Process is done running for now.
+          // It should have changed its p->state before coming back.
+          c->proc = 0;
+          release(&p->lock);
+          break;
+        }
+      }
+      release(&p->lock);
+    }
+#else
     int found = 0;
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
@@ -471,6 +522,7 @@ scheduler(void)
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
     }
+#endif
   }
 }
 
@@ -730,6 +782,7 @@ getpinfo_proc(uint64 buf, int max)
     info.nsyscall = p->nsyscall;
     info.rticks = p->rticks;
     info.nsched = p->nsched;
+    info.tickets = p->tickets;
     release(&p->lock); // never copyout while holding a spinlock
     if (copyout(me->pagetable, me->sz, buf + n * sizeof(info), (char *)&info, sizeof(info)) < 0) {
       return -1;

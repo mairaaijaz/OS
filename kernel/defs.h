@@ -106,6 +106,10 @@ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 int             getpinfo_proc(uint64 buf, int max);
 
+// rand.c
+void            randinit(void);
+uint32          rand(void);
+
 // swtch.S
 void            swtch(struct context*, struct context*);
 

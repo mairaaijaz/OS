@@ -23,3 +23,4 @@
 #define SYS_sync   22
 #define SYS_freemem 23
 #define SYS_getpinfo 24
+#define SYS_settickets 25

@@ -28,6 +28,7 @@ int sync(void);
 uint64 freemem(void);
 struct pinfo;
 int getpinfo(struct pinfo *, int);
+int settickets(int);
 
 // ulib.c
 int stat(const char *, struct stat *);

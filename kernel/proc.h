@@ -105,4 +105,5 @@ struct proc {
   // p->lock must be held for these:
   int rticks;                  // Timer ticks received while running
   int nsched;                  // Times chosen by the scheduler
+  int tickets;                 // Lottery tickets (1..1000)
 };

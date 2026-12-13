@@ -13,6 +13,7 @@ OBJS = \
   $K/main.o \
   $K/vm.o \
   $K/proc.o \
+  $K/rand.o \
   $K/swtch.o \
   $K/trampoline.o \
   $K/trap.o \
@@ -78,6 +79,12 @@ CFLAGS += -fno-builtin-free
 CFLAGS += -fno-builtin-memcpy -Wno-main
 CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
 CFLAGS += -I.
+SCHED ?= LOTTERY
+ifeq ($(SCHED),RR)
+CFLAGS += -DSCHED_RR
+else
+CFLAGS += -DSCHED_LOTTERY
+endif
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)
