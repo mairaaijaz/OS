@@ -17,3 +17,10 @@ Used: the assistant wrote the code for kernel/pinfo.h, getpinfo_proc() in proc.c
 Verified: built with make; ran ps and pinfotest in QEMU (bad pointer, max<=0 return -1);
           usertests -q result recorded in notebook.md.
 Notebook entry 1 (gdb trace, ecall steps, nsyscall reset) is to be written by me from my own gdb session.
+
+## 2026-12-14  [MA]  Milestone 1 (my own work, added)
+Did myself: wrote Notebook Entry 1 (gdb trace for getpinfo and exec, the
+            step-by-step ecall-to-sys_getpinfo path, and why nsyscall is reset
+            in allocproc()). Reviewed kernel/pinfo.h, kernel/syscall.c,
+            kernel/sysproc.c, kernel/proc.c, and user/ps.c, and verified ps,
+            bad-pointer cases, and usertests -q.
