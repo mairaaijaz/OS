@@ -85,6 +85,10 @@ CFLAGS += -DSCHED_RR
 else
 CFLAGS += -DSCHED_LOTTERY
 endif
+
+SCHED_STAMP := .sched
+$(shell if [ ! -f $(SCHED_STAMP) ] || [ "$$(cat $(SCHED_STAMP) 2>/dev/null)" != "$(SCHED)" ]; then echo "$(SCHED)" > $(SCHED_STAMP); fi)
+$(OBJS): $(SCHED_STAMP)
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)
@@ -173,7 +177,7 @@ fs.img: mkfs/mkfs README $(UPROGS)
 -include kernel/*.d user/*.d
 
 clean: 
-	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
+	rm -f .sched *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
 	$K/kernel fs.img \
 	mkfs/mkfs .gdbinit \

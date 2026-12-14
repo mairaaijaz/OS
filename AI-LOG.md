@@ -37,6 +37,7 @@ Verified: schedtest 500 spin:10 spin:30 on CPUS=1 gave 142 vs 369 ticks (~27.8% 
 ## 2026-12-14  [MA]  Milestone 4
 Tool: Antigravity assistant
 Asked: run Task 4.1 trials (K=52), generate plots, verify Task 4.3 claims, and build report.pdf and LMS zip.
-Used: the assistant ran the 9 QEMU trials for data/m4_ratio.csv, generated data/m4_plots.png,
-      and formatted the 3-page report.pdf and CSE331-GP-28552.zip.
-Verified: checked all Task 4.3 claims against kernel/proc.c line numbers and reviewed report.pdf.
+Used: the assistant added the .sched stamp in Makefile, ran the 9 single-boot QEMU trials for
+      data/m4_ratio.csv, generated data/m4_plots.png, and formatted report.pdf and CSE331-GP-28552.zip.
+Verified: checked SCHED=RR <-> SCHED=LOTTERY auto-rebuild, checked Task 4.3 claims against kernel/proc.c,
+          and reviewed report.pdf.
