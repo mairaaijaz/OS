@@ -41,3 +41,28 @@ Used: the assistant added the .sched stamp in Makefile, ran the 9 single-boot QE
       data/m4_ratio.csv, generated data/m4_plots.png, and formatted report.pdf and CSE331-GP-28552.zip.
 Verified: checked SCHED=RR <-> SCHED=LOTTERY auto-rebuild, checked Task 4.3 claims against kernel/proc.c,
           and reviewed report.pdf.
+
+## 2026-12-14  [MA]  Milestone 1 (my own work, added)
+Did myself: wrote Notebook Entry 1 (gdb trace for getpinfo and exec, the
+            step-by-step ecall-to-sys_getpinfo path, and why nsyscall is reset
+            in allocproc()). Reviewed kernel/pinfo.h, kernel/syscall.c,
+            kernel/sysproc.c, kernel/proc.c, and user/ps.c, and verified ps,
+            bad-pointer cases, and usertests -q.
+
+## 2026-12-14  [MA]  Milestone 2 (my own work, added)
+Did myself: wrote Notebook Entry 2 (prediction vs. measurement table for
+            T = 200, explanation of why iobound gets 0-1 rticks despite high
+            nsched, and why rticks is counted in clockintr()). Checked
+            clockintr() in kernel/trap.c for CPUS=1 and CPUS=3 and reviewed
+            user/spin.c, user/iobound.c, and user/schedtest.c.
+
+## 2026-12-14  [MA]  Milestone 3 (my own work, added)
+Did myself: wrote Notebook Entry 3 (student ID seed 28552 in kernel/rand.c, the
+            two-pass locking design in scheduler(), and the Makefile -D
+            rebuild bug story and .sched stamp fix). Reviewed kernel/rand.c,
+            sys_settickets(), and the 4-way usertests -q stress results.
+
+## 2026-12-14  [MA]  Milestone 4 (my own work, added)
+Did myself: reviewed the single-boot Task 4.1 data (K = 52, tickets 10/10/50
+            at T = 50, 200, 1000) and plots, verified Task 4.3 claims against
+            kernel/proc.c line numbers, and reviewed report.pdf.
