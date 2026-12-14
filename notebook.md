@@ -80,3 +80,19 @@ In `scheduler()`, each pass acquires and releases `p->lock` one process at a tim
 - **Symptom:** After building with `make qemu SCHED=LOTTERY` and testing two `spin` processes with 10 and 30 tickets, both processes still split the CPU roughly 50/50 instead of 25/75—the same behavior as round-robin.
 - **How I found it:** I checked the build output and saw that `kernel/proc.c` had not been recompiled when I changed the `SCHED` flag on the command line. Running `rm kernel/proc.o` (or `make clean`) and rebuilding fixed the ratio immediately.
 - **Cause:** `make` only recompiles an object file when its source `.c` or header dependencies have newer timestamps, not when a `-D` preprocessor macro in `CFLAGS` changes. Because `kernel/proc.o` was still left over from my previous `SCHED=RR` build, QEMU booted with the old round-robin scheduler linked in.
+
+---
+
+## Milestone 4 — Summary (Maira Aijaz)
+
+### Task 4.1 — Lottery Ratio (`K = 52` from `28552`)
+- **Ticket counts:** `10`, `10 × (1 + 52 mod 4) = 10`, and `10 × (2 + 52 mod 7) = 50` (expected shares: `14.29%`, `14.29%`, `71.43%`).
+- **Observed shares (`CPUS=1`, `SCHED=LOTTERY`, 3 trials each in `data/m4_ratio.csv`):**
+  - `T = 50` ticks: `16.23% / 12.72% / 71.05%` (MAE `1.29 pp`)
+  - `T = 200` ticks: `17.05% / 13.82% / 69.12%` (MAE `1.84 pp`)
+  - `T = 1000` ticks: `15.49% / 14.82% / 69.69%` (MAE `1.16 pp`)
+
+### Task 4.3 — AI Check
+- Checked claims about `scheduler()` and `sched()` against `kernel/proc.c`:
+  - `sched()` (`proc.c:537-554`) does **not** acquire `p->lock` or disable interrupts itself; it asserts `holding(&p->lock)` (`line 542`), `mycpu()->noff == 1` (`line 544`), and `!intr_get()` (`line 548`).
+  - `scheduler()` (`proc.c:481-492`, `506-519`) holds `p->lock` across `swtch()`, and the woken process releases it in `forkret()` (`line 577`) or `yield()` (`line 564`).
