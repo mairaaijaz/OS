@@ -62,3 +62,21 @@ Because timer interrupts almost always fire while a `spin` process is holding th
 ### How I Measured Run Time (Task 2.1)
 
 I update `p->rticks` inside `clockintr()` for the process currently running on that CPU, acquiring `p->lock` and checking `p->state == RUNNING` before incrementing. Subtracting `ticks` at schedule time from the current `ticks` would not work across multiple CPUs because the global `ticks` counter is only updated on CPU 0, and a single global counter does not cleanly track per-CPU run time. Putting the increment in `clockintr()` also makes sure timer interrupts are counted whether they arrive in user mode (`usertrap`) or kernel mode (`kerneltrap`).
+
+---
+
+## Milestone 3 — Entry 3 (Maira Aijaz)
+
+### Random Seed (Task 3.2)
+
+`kernel/rand.c` implements a xorshift32 PRNG protected by a spinlock (`randlock`), seeded with my student ID (`28552`, Maira Aijaz).
+
+### (a) Locking Design
+
+In `scheduler()`, each pass acquires and releases `p->lock` one process at a time, so a CPU never holds more than one process lock at once. During the first pass over `proc[]`, I lock each entry just long enough to check `p->state == RUNNABLE` and add `p->tickets` to `total_tickets`, then release it right away. After drawing a winning ticket with `rand() % total_tickets`, the second pass scans `proc[]` again under `p->lock`, accumulating tickets for runnable processes until the running sum exceeds the winner. Because `p->state == RUNNABLE` is checked again while holding `p->lock` and flipped to `RUNNING` before `swtch()`, two CPUs cannot end up running the same process—whichever CPU gets `p->lock` first claims it, and the other sees `RUNNING` and skips past it. If process states change between the two passes so no process matches the winner, the second pass finishes cleanly and the outer loop recounts from scratch, while `total_tickets == 0` lets the CPU execute `wfi`. Outside the scheduler, `rand()` guards `rand_state` with `randlock` so concurrent CPUs do not race on the PRNG, and `kfork()` reads the parent's `p->tickets` before calling `allocproc()` so two process locks are never held together.
+
+### (b) One Bug I Hit
+
+- **Symptom:** After building with `make qemu SCHED=LOTTERY` and testing two `spin` processes with 10 and 30 tickets, both processes still split the CPU roughly 50/50 instead of 25/75—the same behavior as round-robin.
+- **How I found it:** I checked the build output and saw that `kernel/proc.c` had not been recompiled when I changed the `SCHED` flag on the command line. Running `rm kernel/proc.o` (or `make clean`) and rebuilding fixed the ratio immediately.
+- **Cause:** `make` only recompiles an object file when its source `.c` or header dependencies have newer timestamps, not when a `-D` preprocessor macro in `CFLAGS` changes. Because `kernel/proc.o` was still left over from my previous `SCHED=RR` build, QEMU booted with the old round-robin scheduler linked in.
